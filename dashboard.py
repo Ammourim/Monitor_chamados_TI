@@ -90,10 +90,20 @@ st.title('Monitor de Chamados TI')
 
 # Filtros na Barra Lateral
 st.sidebar.header("Filtros")
-# Agora os setores já estão agrupados na base, então o unique() só trará as Macro-Categorias
-macro_setores = sorted(list(df_ti['SETOR_OCORRENCIA'].unique()))
+
+# 1. Limpeza rigorosa: pega os valores únicos, remove nulos e ignora textos vazios que causam bugs na interface
+setores_unicos = df_ti['SETOR_OCORRENCIA'].dropna().unique().tolist()
+macro_setores = sorted([str(setor) for setor in setores_unicos if str(setor).strip() != ''])
+
+# 2. Monta a lista oficial
 lista_opcoes = ['Todos os Setores'] + macro_setores
-setor_selecionado = st.sidebar.selectbox("Escolha o Setor", lista_opcoes)
+
+# 3. Trava o Streamlit para não "perder" a primeira opção usando explícitamente options e index=0
+setor_selecionado = st.sidebar.selectbox(
+    "Escolha o Setor", 
+    options=lista_opcoes, 
+    index=0
+)
 
 # Lógica do Filtro Reativo
 if setor_selecionado == 'Todos os Setores':
