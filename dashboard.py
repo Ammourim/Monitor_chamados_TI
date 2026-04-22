@@ -25,7 +25,19 @@ df_ti = df_ti.dropna(subset=['DATA', 'DATA_RESOLUCAO'])
 
 # 3. EXTRAÇÃO DE NOVAS COLUNAS
 df_ti['HORA'] = df_ti['DATA'].dt.hour
-df_ti['DIA_SEMANA'] = df_ti['DATA'].dt.day_name(locale='pt_BR')
+df_ti['DIA_SEMANA'] = df_ti['DATA'].dt.day_name() # Extrai em inglês por padrão
+
+# Tradução manual e à prova de falhas para o servidor da nuvem
+traducao_dias = {
+    'Monday': 'Segunda-feira',
+    'Tuesday': 'Terça-feira',
+    'Wednesday': 'Quarta-feira',
+    'Thursday': 'Quinta-feira',
+    'Friday': 'Sexta-feira',
+    'Saturday': 'Sábado',
+    'Sunday': 'Domingo'
+}
+df_ti['DIA_SEMANA'] = df_ti['DIA_SEMANA'].map(traducao_dias)
 
 # 4. PADRONIZAÇÃO E AGRUPAMENTO (MACRO-SETORES)
 df_ti['SETOR_OCORRENCIA'] = df_ti['SETOR_OCORRENCIA'].str.strip().str.upper()
